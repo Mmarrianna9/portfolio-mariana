@@ -1,79 +1,108 @@
-import React from 'react';
+const projects = [
+  {
+    title: "Facciamo Yoga Insieme",
+    category: "Yoga e benessere",
+    featured: true,
+    description: "Per Monica Salvoni ho creato un sito dove scoprire le lezioni di yoga a Treviso e prenotare una prova via WhatsApp.",
+    techs: ["React", "Tailwind CSS", "Vite", "Vercel"],
+    link: "https://monicasalvoni.vercel.app/",
+    background: "bg-gradient-to-br from-[#F2FAF7] via-[#CDE8DE] to-[#86BFAF]",
+  },
+  {
+    title: "EdilNova",
+    category: "Edilizia",
+    description: "Un sito vetrina per presentare i servizi edili e i serramenti dell’impresa e facilitare il primo contatto con i clienti.",
+    techs: ["React", "HTML", "CSS", "JavaScript", "Vercel"],
+    link: "https://edilnova-site.vercel.app/",
+    background: "bg-orange-100",
+  },
+  {
+    title: "NovaInfissi",
+    category: "Serramenti",
+    description: "Dal catalogo al preventivo. Il calcolatore interattivo aiuta i visitatori a stimare il costo degli infissi.",
+    techs: ["React", "Tailwind CSS", "Vite"],
+    link: "https://nova-infissi.vercel.app/",
+    background: "bg-sky-100",
+  },
+  {
+    title: "New Hair Style",
+    category: "Prenotazioni",
+    description: "Un’applicazione per gestire i servizi del barber shop e permettere ai clienti di prenotare un appuntamento online.",
+    techs: ["React", "Spring Boot", "MySQL", "Java"],
+    link: "https://new-hair-style.vercel.app/",
+    background: "bg-stone-200",
+  },
+  {
+    title: "Rent-Car",
+    category: "Mobilità",
+    description: "Una piattaforma di noleggio che riunisce la gestione del parco auto e le richieste dei clienti.",
+    techs: ["Java", "React", "Database SQL"],
+    link: "https://rent-car-frontend-52em.onrender.com",
+    background: "bg-indigo-100",
+  },
+];
 
-function Projects() {
-  const projectList = [
-    {
-      title: "EdilNova",
-      description: "Sito vetrina moderno, responsive e ottimizzato, progettato per dare un'identità digitale professionale nel settore edile e dei serramenti. Struttura pensata per valorizzare i servizi e facilitare il contatto diretto.",
-      techs: ["React", "HTML", "CSS", "JavaScript", "Vercel"],
-      link: "https://edilnova-site.vercel.app/"
-    },
-    {
-      title: "NovaInfissi",
-      description: "Sito web corporate dal design pulito e moderno, progettato per un'azienda di infissi. Include sezioni vetrina ottimizzate e un calcolatore di preventivi interattivo pensato per migliorare l'esperienza e l'interazione dell'utente.",
-      techs: ["React", "Tailwind CSS", "Vite"],
-      link: "https://nova-infissi.vercel.app/"
-    },
-    {
-      title: "New Hair Style",
-      description: "Applicazione web gestionale e di servizio dedicata a un barber shop. Integra un sistema strutturato per la gestione dei servizi offerti e la prenotazione degli appuntamenti, unendo un backend robusto a un'interfaccia reattiva.",
-      techs: ["React", "Spring Boot", "MySQL", "Java"],
-      link: "https://new-hair-style.vercel.app/"
-    },
-    {
-      title: "Rent-Car",
-      description: "Piattaforma full-stack avanzata per il noleggio auto. Permette la gestione completa del parco macchine e delle richieste utente, garantendo flessibilità, efficienza e un flusso di navigazione fluido e sicuro.",
-      techs: ["Java", "React", "Database SQL"],
-      link: "https://rent-car-frontend-52em.onrender.com"
-    }
-  ];
-
+function Preview({ project }) {
   return (
-    <section id="projects" className="py-20 bg-white">
-      <div className="max-w-6xl mx-auto px-6 md:px-10">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">I Miei Progetti</h2>
-          <div className="w-16 h-1 bg-sky-500 mx-auto rounded"></div>
-          <p className="text-slate-600 mt-3 max-w-xl mx-auto">Una selezione dei miei lavori più recenti, sviluppati combinando design funzionale e logica full-stack.</p>
+    <div aria-hidden="true" className={`flex items-center justify-center overflow-hidden p-4 sm:p-5 ${project.background}`}>
+      <div className="w-full overflow-hidden rounded-lg bg-white shadow-xl ring-1 ring-black/5 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105">
+        <div className="flex items-center gap-1 border-b border-slate-100 px-3 py-2">
+          {[1, 2, 3].map(n => <span key={n} className="h-1.5 w-1.5 rounded-full bg-slate-300" />)}
+          <span className="ml-2 truncate text-[10px] text-slate-500">{new URL(project.link).hostname}</span>
         </div>
+        <div className="relative aspect-[16/10] overflow-hidden bg-slate-50">
+          <iframe
+            title={`Anteprima di ${project.title}`}
+            src={project.link}
+            tabIndex={-1}
+            loading="lazy"
+            sandbox="allow-scripts allow-same-origin"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 h-[300%] w-[300%] max-w-none origin-top-left scale-[0.33333334] border-0"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
 
-        <div className="grid md:grid-cols-3 gap-8">
-          {projectList.map((project, index) => (
-            <div key={index} className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between hover:shadow-xl transition-all duration-300 group">
-              <div className="p-6">
-                <h3 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-sky-600 transition-colors">
-                  {project.title}
-                </h3>
-                <p className="text-slate-600 text-sm leading-relaxed mb-6">
-                  {project.description}
+export default function Projects() {
+  return (
+    <section id="projects" aria-labelledby="projects-title" className="scroll-mt-20 bg-white py-16 md:py-24">
+      <div className="mx-auto max-w-6xl px-5 md:px-10">
+        <header className="mb-10">
+          <div className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-sky-700">
+            <span className="h-0.5 w-9 bg-sky-500" /> Sviluppo web
+          </div>
+          <h2 id="projects-title" className="text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
+            I miei progetti<span className="text-sky-500">.</span>
+          </h2>
+        </header>
+        <div className="flex flex-wrap justify-center gap-6">
+          {projects.map(project => (
+            <article key={project.link} className="group flex w-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition-shadow hover:shadow-xl md:w-[calc(50%_-_0.75rem)] lg:w-[calc(33.333%_-_1rem)]">
+              <Preview project={project} />
+              <div className="flex flex-1 flex-col items-start p-5 sm:p-6">
+                <p className="mb-3 text-xs font-bold uppercase tracking-widest text-sky-700">
+                  {project.featured ? "Ultimo progetto" : project.category}
                 </p>
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.techs.map((tech, i) => (
-                    <span key={i} className="text-xs font-semibold px-3 py-1 bg-sky-50 text-sky-700 rounded-md border border-sky-100">
-                      {tech}
-                    </span>
+                <h3 className="mb-3 text-2xl font-bold tracking-tight text-slate-900">{project.title}</h3>
+                <p className="mb-5 text-base leading-relaxed text-slate-600">{project.description}</p>
+                <ul className="mb-7 flex flex-wrap gap-2" aria-label="Tecnologie">
+                  {project.techs.map(tech => (
+                    <li key={tech} className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">{tech}</li>
                   ))}
-                </div>
-              </div>
-              <div className="px-6 pb-6 pt-0">
-                <a 
-                  href={project.link} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-full px-4 py-3 bg-slate-900 text-white font-semibold rounded-lg hover:bg-sky-600 transition-colors text-sm shadow-sm"
-                >
-                  Visita il progetto 
-                  <svg className="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
+                </ul>
+                <a href={project.link} target="_blank" rel="noopener noreferrer"
+                  aria-label={`Visita il progetto ${project.title} in una nuova scheda`}
+                  className="mt-auto inline-flex items-center gap-3 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600">
+                  Visita il progetto <span aria-hidden="true" className="text-lg leading-none">↗</span>
                 </a>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
     </section>
   );
 }
-
-export default Projects;

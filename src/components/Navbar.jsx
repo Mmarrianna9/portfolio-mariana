@@ -16,14 +16,17 @@ function Navbar() {
       <div className="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
 
         {/* LOGO */}
-        <Link to="/" className="group flex flex-col">
-          <span className="text-xl font-bold tracking-[0.15em] text-slate-900">
-            MARIANA<span className="text-blue-900">.</span>
-          </span>
-
-          <span className="text-[9px] tracking-[0.25em] text-slate-500 uppercase">
-            Tabacaru · Portfolio
-          </span>
+        <Link
+          to="/"
+          onClick={() => setIsOpen(false)}
+          aria-label="Mariana – Home"
+          className="inline-flex h-[72px] w-[min(60vw,232px)] items-center overflow-hidden rounded focus-visible:outline-blue-700"
+        >
+          <img
+            src="/image/logo%202.png"
+            alt="Mariana – Graphic Design & Web Developer"
+            className="w-full h-auto shrink-0 mix-blend-multiply"
+          />
         </Link>
 
         {/* MENU DESKTOP */}

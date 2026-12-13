@@ -1,99 +1,15 @@
-
-
 import React, { useState } from 'react';
+import projects from 'virtual:gallery';
 
-// Percorsi delle immagini
-const createProjects = () => {
-  const projects = [];
+const categories = ['Tutti', ...new Set(projects.map(project => project.category))];
+const uniqueProjects = [...new Map(projects.map(project => [project.digest, project])).values()];
 
-  // BRAND IDENTITY - 13 immagini
-  for (let i = 1; i <= 13; i++) {
-    projects.push({
-      id: `brand-${i}`,
-      title: `Brand Identity ${String(i).padStart(2, '0')}`,
-      category: 'Brand Identity',
-      image: `/image/BrandIdentity/brand${i}`,
-    });
-  }
-
-  // DIGITAL DESIGN - 13 immagini
-  for (let i = 1; i <= 13; i++) {
-    projects.push({
-      id: `digital-${i}`,
-      title: `Digital Design ${String(i).padStart(2, '0')}`,
-      category: 'Digital Design',
-      image: `/image/DigitalDesign/grafica${i}`,
-    });
-  }
-
-  // POSTER - 7 immagini
-  for (let i = 1; i <= 7; i++) {
-    projects.push({
-      id: `poster-${i}`,
-      title: `Poster ${String(i).padStart(2, '0')}`,
-      category: 'Poster',
-      image: `/image/Poster/social${i}`,
-    });
-  }
-
-  // SOCIAL MEDIA DESIGN - 7 immagini
-  for (let i = 1; i <= 7; i++) {
-    projects.push({
-      id: `social-${i}`,
-      title: `Social Media Design ${String(i).padStart(2, '0')}`,
-      category: 'Social Media Design',
-      image: `/image/SocialMediaDesign/SocialDisign${i}`,
-    });
-  }
-
-  return projects;
-};
-
-const projects = createProjects();
-
-const categories = [
-  'Tutti',
-  'Brand Identity',
-  'Digital Design',
-  'Poster',
-  'Social Media Design',
-];
-
-// Componente immagine con ricerca automatica dell'estensione
 function PortfolioImage({ project, className }) {
-  const extensions = ['.jpeg', '.jpg', '.png', '.webp'];
-  const [extensionIndex, setExtensionIndex] = useState(0);
-  const [failed, setFailed] = useState(false);
-
-  const imageSrc = project.image + extensions[extensionIndex];
-
-  const handleError = () => {
-    if (extensionIndex < extensions.length - 1) {
-      setExtensionIndex((current) => current + 1);
-    } else {
-      setFailed(true);
-    }
-  };
-
-  if (failed) {
-    return (
-      <div className={`${className} flex items-center justify-center bg-slate-100`}>
-        <div className="text-center p-4">
-          <span className="text-3xl text-slate-300">✦</span>
-          <p className="text-xs text-slate-400 mt-2">
-            Immagine da aggiungere
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <img
-      src={imageSrc}
+      src={project.image}
       alt={project.title}
       loading="lazy"
-      onError={handleError}
       className={className}
     />
   );
@@ -105,7 +21,7 @@ function GraphicPortfolio() {
 
   const filteredProjects =
     activeCategory === 'Tutti'
-      ? projects
+      ? uniqueProjects
       : projects.filter(
           (project) => project.category === activeCategory
         );
@@ -143,14 +59,14 @@ function GraphicPortfolio() {
           <div className="flex flex-wrap gap-8 mt-12 pt-7 border-t border-slate-300">
 
             <div>
-              <p className="text-3xl font-bold text-[#142B4A]">40</p>
+              <p className="text-3xl font-bold text-[#142B4A]">{uniqueProjects.length}</p>
               <p className="text-xs uppercase tracking-widest text-slate-500 mt-1">
                 Progetti
               </p>
             </div>
 
             <div>
-              <p className="text-3xl font-bold text-[#142B4A]">04</p>
+              <p className="text-3xl font-bold text-[#142B4A]">{String(categories.length - 1).padStart(2, '0')}</p>
               <p className="text-xs uppercase tracking-widest text-slate-500 mt-1">
                 Categorie
               </p>
@@ -199,7 +115,7 @@ function GraphicPortfolio() {
 
               <span className="ml-2 text-xs opacity-70">
                 {category === 'Tutti'
-                  ? projects.length
+                  ? uniqueProjects.length
                   : projects.filter(
                       (p) => p.category === category
                     ).length}

@@ -48,7 +48,7 @@ function About() {
             <div className="space-y-5 text-slate-600 leading-relaxed text-base md:text-lg">
 
               <p>
-                Ciao! Sono <strong className="text-[#252A32]">Mariana Tabacaru</strong>,
+                Ciao! Sono <strong className="text-[#252A32]">Mariana</strong>,
                 Junior Full Stack Developer e Graphic Designer.
                 Mi piace trasformare idee e concetti in progetti digitali
                 capaci di unire estetica, funzionalità e semplicità.
