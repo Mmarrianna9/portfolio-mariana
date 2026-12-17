@@ -8,6 +8,8 @@ import About from './components/About';
 
 import Projects from './components/Projects';
 import Contact from './components/Contact';
+import WhatsApp from './components/WhatsApp';
+import Reviews from './pages/Reviews';
 import GraphicPortfolio from './pages/GraphicPortfolio';
 
 function Home() {
@@ -28,12 +30,14 @@ function App() {
         <Navbar />
 
         <Routes>
+          <Route path="/recensioni" element={<Reviews />} />
           <Route path="/" element={<Home />} />
           <Route
             path="/graphic-design"
             element={<GraphicPortfolio />}
           />
         </Routes>
+        <WhatsApp />
       </div>
     </BrowserRouter>
   );

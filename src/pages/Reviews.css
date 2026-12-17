@@ -1,0 +1,14 @@
+.mr{min-height:90vh;background:linear-gradient(148deg,#f0f7ff,#fff 44%,#faf6ff);color:#142b4a;padding:clamp(42px,6vw,88px) 6vw}
+.mr>header,.mr-grid{max-width:1120px;margin:auto}
+.mr small{font-size:12px;letter-spacing:.16em;font-weight:700;color:#255a9c;text-transform:uppercase}
+.mr h1{font-size:clamp(36px,5vw,66px);font-weight:750;line-height:1.08;letter-spacing:-.05em;margin:14px 0 22px}
+.mr h1 span{color:#315ece}
+.mr p{line-height:1.65;color:#475569}
+.mr-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(22px,6vw,86px);margin-top:42px;align-items:start}
+.mr article,.mr aside{background:white;border:1px solid #dce5f3;border-radius:20px;padding:clamp(22px,3vw,34px);box-shadow:0 12px 38px #18335809;margin-bottom:20px;overflow-wrap:anywhere}
+.mr h2{font-size:23px;font-weight:700;margin-bottom:12px;letter-spacing:-.025em}
+.mr :is(input:not([type=checkbox],[type=radio]),select,textarea){display:block;font:400 16px system-ui;width:100%;margin-top:6px;border:1px solid #cbd5e1;border-radius:9px;padding:12px;background:#fbfdff}
+.mr blockquote{font-size:18px;line-height:1.65;white-space:pre-line;margin:14px 0 22px}
+@media(max-width:780px){.mr-grid{grid-template-columns:1fr}.mr{padding:38px 5vw}}
+
+.mr{padding-bottom:110px}.mr aside a{display:inline-block;background:#142b4a;color:white;font-weight:600;padding:14px 20px;margin-top:22px;border-radius:10px}.mr aside a:hover{background:#234b85}

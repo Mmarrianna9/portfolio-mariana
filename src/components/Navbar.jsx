@@ -30,7 +30,7 @@ function Navbar() {
         </Link>
 
         {/* MENU DESKTOP */}
-        <div className="hidden lg:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-5 xl:gap-8">
 
           {navLinks.map((link) => (
             <a
@@ -48,6 +48,8 @@ function Navbar() {
           >
             Graphic Design
           </Link>
+
+          <Link to="/recensioni" onClick={() => setIsOpen(false)} className="block text-slate-700 font-medium lg:text-sm hover:text-blue-900">Recensioni</Link>
 
           <a
             href="/#contact"
@@ -97,6 +99,8 @@ function Navbar() {
           >
             Graphic Design
           </Link>
+
+          <Link to="/recensioni" onClick={() => setIsOpen(false)} className="block text-slate-700 font-medium lg:text-sm hover:text-blue-900">Recensioni</Link>
 
           <a
             href="/#contact"

@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/recensioni",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/graphic-design",
+      "destination": "/index.html"
+    }
+  ]
+}
