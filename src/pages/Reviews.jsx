@@ -1,27 +1,143 @@
 import {useEffect,useState} from "react";
+import {useLocation,Link} from "react-router-dom";
 import "./Reviews.css";
 
-export default function Reviews(){
-  const [items,setItems]=useState(null);
+async function request(data,key){
+  const res=await fetch("/api/reviews",data?{
+    method:"POST",headers:{"Content-Type":"application/json",...(key?{Authorization:"Bearer "+key}:{})},
+    body:JSON.stringify(data)
+  }:{cache:"no-store"});
+  if(!res.ok)throw Error(({401:"Chiave di accesso errata.",404:"Link non valido.",409:"Recensione già gestita."})[res.status]||"Servizio non disponibile. Riprova tra poco.");
+  return res.json();
+}
+
+function useUpdates(data,key){
+  const [value,setValue]=useState(null);
+  const [error,setError]=useState("");
+  const [version,setVersion]=useState(0);
+  const payload=JSON.stringify(data);
   useEffect(()=>{
-    fetch("/recensioni.json",{cache:"no-store"}).then(r=>r.json()).then(data=>setItems(Array.isArray(data)?data:false)).catch(()=>setItems(false));
+    let stopped=false,timer;
+    async function refresh(){
+      try{
+        const result=await request(JSON.parse(payload),key);
+        if(stopped)return;
+        setValue(result);
+        setError("");
+        if(result.state && result.state!=="pending")return;
+      }catch(e){if(stopped)return;setError(e.message);return;}
+      timer=setTimeout(refresh,30000);
+    }
+    refresh();
+    return ()=>{stopped=true;clearTimeout(timer);};
+  },[payload,key,version]);
+  return [value,error,()=>setVersion(v=>v+1)];
+}
+
+function Admin(){
+  const [key,setKey]=useState("");
+  if(!key)return <aside><h2>Area privata</h2>
+    <form onSubmit={e=>{e.preventDefault();setKey(e.target.elements.access.value);}}>
+      <label>Chiave di accesso<input type="password" name="access" autoComplete="current-password" required/></label>
+      <button>Entra</button>
+    </form></aside>;
+  return <Queue access={key} exit={()=>setKey("")}/>;
+}
+
+function Queue({access,exit}){
+  const [rows,error,refresh]=useUpdates({action:"pending"},access);
+  const [busy,setBusy]=useState(false);
+  const [notice,setNotice]=useState("");
+  const [done,setDone]=useState([]);
+  const pending=rows?.filter(r=>!done.includes(r.id));
+  async function decide(id,state){
+    if(!window.confirm(state==="published"?"Pubblicare nome e recensione sul sito?":"Rifiutare ed eliminare il testo della recensione?"))return;
+    setBusy(true);
+    try{
+      await request({action:"decide",id,state},access);
+      setDone(old=>[...old,id]);
+      setNotice(state==="published"?"Recensione pubblicata.":"Recensione rifiutata.");
+    }catch(e){setNotice(e.message);}
+    finally{setBusy(false);refresh();}
+  }
+  return <section>
+    <button className="secondary" onClick={exit}>Esci</button>
+    <button onClick={refresh}>Aggiorna</button>
+    <p role="status">{error||notice}</p>
+    <h2 aria-live="polite">{pending?pending.length+" da leggere":error?"":"Verifica accesso…"}</h2>
+    {pending?.map(r=><article key={r.id}>
+      <strong>{r.name}</strong><blockquote>{r.text}</blockquote>
+      <button disabled={busy} onClick={()=>decide(r.id,"published")}>Approva e pubblica</button>
+      <button disabled={busy} className="secondary" onClick={()=>decide(r.id,"rejected")}>Non pubblicare</button>
+    </article>)}
+  </section>;
+}
+
+function Receipt({token}){
+  const [result,error,refresh]=useUpdates({action:"status",receipt:token});
+  const [copied,setCopied]=useState(false);
+  const link=window.location.origin+"/recensioni#stato/"+token;
+  return <aside aria-live="polite">
+    {error?<><p>{error}</p><button onClick={refresh}>Riprova</button></>:
+    !result?<p>Controllo lo stato…</p>:
+    result.state==="pending"?<>
+      <h2>Recensione in attesa di conferma</h2>
+      <p>Grazie! Leggerò la tua recensione prima di pubblicarla. Questa pagina si aggiorna automaticamente ogni 30 secondi.</p>
+      <label>Conserva il link privato per tornare qui<input readOnly value={link} onFocus={e=>e.target.select()}/></label>
+      <button onClick={async()=>{try{await navigator.clipboard.writeText(link);setCopied(true);}catch{document.querySelector(".mr input").select();}}}>{copied?"Link copiato":"Copia link"}</button>
+    </>:result.state==="published"?<>
+      <h2>La tua recensione è stata pubblicata!</h2><p>Grazie per aver raccontato la tua esperienza.</p>
+      <Link to="/recensioni">Leggi le recensioni</Link>
+    </>:<><h2>Recensione non pubblicata</h2><p>Grazie per il tempo che mi hai dedicato. Il tuo messaggio rimane privato.</p></>}
+  </aside>;
+}
+
+function PublicReviews(){
+  const [items,setItems]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  useEffect(()=>{
+    request().then(setItems).catch(()=>setItems(false));
   },[]);
+  async function send(e){
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true);setError("");
+    try{
+      const result=await request({...data,action:"submit",consent:data.consent==="on"});
+      window.location.hash="stato/"+result.receipt;
+      window.scrollTo(0,0);
+    }catch{setError("Invio non confermato. Riprova tra poco.");setBusy(false);}
+  }
+  return <div className="mr-grid">
+    <section aria-label="Recensioni pubblicate">
+      {items===null?<p>Caricamento…</p>:items===false?<p>Le recensioni non sono disponibili al momento.</p>:items.length===0?
+        <article><h2>Da dove siamo partiti?</h2><p>Un logo, un sito o una nuova immagine sui social. Qual era il tuo obiettivo? Che cosa è cambiato dopo il progetto?</p></article>:
+        items.map(r=><article key={r.id}><blockquote>{r.text}</blockquote><strong>{r.name}</strong></article>)}
+    </section>
+    <aside id="scrivi"><h2>Scrivi una recensione</h2>
+      <p>Leggerò il tuo messaggio prima di pubblicarlo. Dopo l’invio riceverai un link privato per controllare lo stato.</p>
+      <form onSubmit={send}>
+        <label>Nome da mostrare<input name="name" required maxLength={50} autoComplete="given-name"/></label>
+        <label>La tua esperienza<textarea name="text" required rows={5} maxLength={1500} placeholder="Racconta il progetto con parole tue…"/></label>
+        <input hidden style={{display:"none"}} name="website" tabIndex={-1} autoComplete="off"/>
+        <label><input type="checkbox" name="consent" required/> Autorizzo la pubblicazione del nome indicato e della recensione su questo sito.</label>
+        <button disabled={busy||items===false}>{busy?"Invio…":"Invia recensione"}</button>
+        {error&&<p role="alert">{error}</p>}
+      </form>
+    </aside>
+  </div>;
+}
+
+export default function Reviews(){
+  const {hash}=useLocation();
+  const admin=hash==="#gestione";
+  const token=hash.match(/^#stato\/([a-f0-9]{64})$/)?.[1];
+  useEffect(()=>{if(hash==="#scrivi")document.getElementById("scrivi")?.scrollIntoView();},[hash]);
   return <main className="mr">
     <header><small>Mariana · Web &amp; Graphic Design</small>
-      {items?.length ? <h1>Le parole di chi ha<br/><span>lavorato con me</span></h1> : <h1>Abbiamo lavorato insieme?<br/><span>Raccontami com’è andata.</span></h1>}
+      <h1>{admin?"Gestisci le recensioni":token?"La tua recensione":<>Abbiamo lavorato insieme?<br/><span>Raccontami com’è andata.</span></>}</h1>
     </header>
-    <div className="mr-grid">
-      <section aria-label="Recensioni pubblicate">
-        {items===null?<p>Caricamento…</p>:items===false?<p>Non riesco a caricare le recensioni.</p>:items.length===0?
-          <article><h2>Da dove siamo partiti?</h2><p>Un logo per la tua attività, un sito per ricevere richieste o una nuova immagine sui social. Qual era il tuo obiettivo? Che cosa è cambiato dopo il progetto?</p></article>:
-          items.map(r=><article key={r.id}>
-            <blockquote>{r.text}</blockquote><strong>{r.name}</strong>
-          </article>)}
-      </section>
-      <aside><h2>Scrivimi su WhatsApp</h2>
-        <p>Raccontami la tua esperienza su WhatsApp. Leggerò il tuo messaggio in privato e ti chiederò il consenso prima di pubblicarlo.</p>
-        <a href="https://wa.me/393496127358" target="_blank" rel="noopener noreferrer">Scrivi una recensione ↗</a>
-      </aside>
-    </div>
+    {admin||token?<div className="mr-private">{admin?<Admin/>:<Receipt key={token} token={token}/>}</div>:<PublicReviews/>}
   </main>;
 }

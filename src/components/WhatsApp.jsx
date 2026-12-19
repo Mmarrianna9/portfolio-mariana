@@ -36,7 +36,7 @@ export default function WhatsApp() {
     </button>
     <div id="whatsapp-options" hidden={!open} className="absolute right-0 bottom-full mb-3 bg-white text-[#142B4A] rounded-2xl shadow-2xl border border-slate-200 p-3 overflow-auto" style={{width:"min(310px,calc(100vw - 32px))",maxHeight:"calc(100dvh - 110px)"}}>
       <p className="px-3 py-2 font-bold text-lg">Come posso aiutarti?</p>
-      {options.map(([label,message])=><a key={label} href={message?number+"?text="+encodeURIComponent(message):number} target="_blank" rel="noopener noreferrer" onClick={()=>setOpen(false)} className="flex items-center justify-between p-3 rounded-xl text-sm font-medium hover:bg-emerald-50 focus-visible:bg-emerald-50">
+      {options.map(([label,message])=><a key={label} href={message?number+"?text="+encodeURIComponent(message):"/recensioni#scrivi"} target={message?"_blank":"_self"} rel="noopener noreferrer" onClick={()=>setOpen(false)} className="flex items-center justify-between p-3 rounded-xl text-sm font-medium hover:bg-emerald-50 focus-visible:bg-emerald-50">
         {label}<span aria-hidden="true" className="text-emerald-700 text-lg">↗</span>
       </a>)}
     </div>
