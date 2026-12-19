@@ -135,7 +135,18 @@ export default function Reviews(){
   const token=hash.match(/^#stato\/([a-f0-9]{64})$/)?.[1];
   useEffect(()=>{if(hash==="#scrivi")document.getElementById("scrivi")?.scrollIntoView();},[hash]);
   return <main className="mr">
-    <header><small>Mariana · Web &amp; Graphic Design</small>
+    <header>
+      <div className="mr-tools">
+        <small>Mariana · Web &amp; Graphic Design</small>
+        {admin ? <Link to="/recensioni">← Torna alle recensioni</Link> :
+          <Link to="/recensioni#gestione">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="12" rx="3"/>
+              <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
+            </svg>
+            Area privata
+          </Link>}
+      </div>
       <h1>{admin?"Gestisci le recensioni":token?"La tua recensione":<>Abbiamo lavorato insieme?<br/><span>Raccontami com’è andata.</span></>}</h1>
     </header>
     {admin||token?<div className="mr-private">{admin?<Admin/>:<Receipt key={token} token={token}/>}</div>:<PublicReviews/>}
