@@ -2,6 +2,7 @@
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
+import Analytics from './components/Analytics';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -9,7 +10,7 @@ import About from './components/About';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
 import WhatsApp from './components/WhatsApp';
-import Reviews from './pages/Reviews';
+import Reviews, { HomeReviews } from './pages/Reviews';
 import GraphicPortfolio from './pages/GraphicPortfolio';
 
 function Home() {
@@ -18,6 +19,7 @@ function Home() {
       <Hero />
       <About />
       <Projects />
+      <HomeReviews />
       <Contact />
     </>
   );
@@ -38,6 +40,7 @@ function App() {
           />
         </Routes>
         <WhatsApp />
+        <Analytics />
       </div>
     </BrowserRouter>
   );

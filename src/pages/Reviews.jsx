@@ -92,13 +92,40 @@ function Receipt({token}){
   </aside>;
 }
 
-function PublicReviews(){
+function usePublishedReviews(){
   const [items,setItems]=useState(null);
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState("");
   useEffect(()=>{
     request().then(setItems).catch(()=>setItems(false));
   },[]);
+  return items;
+}
+
+function ReviewCard({review}){
+  return <article><blockquote>{review.text}</blockquote><strong>{review.name}</strong></article>;
+}
+
+export function HomeReviews(){
+  const items=usePublishedReviews();
+  const recent=Array.isArray(items)?items.slice(0,3):[];
+  return <section className="mr mr-home" aria-labelledby="home-reviews">
+    <div>
+      <small>Recensioni</small>
+      <h2 id="home-reviews">{recent.length?"Le parole di chi ha lavorato con me":"Abbiamo lavorato insieme?"}</h2>
+      {recent.length>0 && <div className="mr-preview">
+        {recent.map(r=><ReviewCard key={r.id} review={r}/>)}
+      </div>}
+      <div className="mr-links">
+        {recent.length>0 && <Link to="/recensioni" onClick={()=>window.scrollTo(0,0)}>Leggi tutte le recensioni →</Link>}
+        <Link to="/recensioni#scrivi">Scrivi una recensione</Link>
+      </div>
+    </div>
+  </section>;
+}
+
+function PublicReviews(){
+  const items=usePublishedReviews();
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
   async function send(e){
     e.preventDefault();
     const data=Object.fromEntries(new FormData(e.currentTarget));
@@ -113,7 +140,7 @@ function PublicReviews(){
     <section aria-label="Recensioni pubblicate">
       {items===null?<p>Caricamento…</p>:items===false?<p>Le recensioni non sono disponibili al momento.</p>:items.length===0?
         <article><h2>Da dove siamo partiti?</h2><p>Un logo, un sito o una nuova immagine sui social. Qual era il tuo obiettivo? Che cosa è cambiato dopo il progetto?</p></article>:
-        items.map(r=><article key={r.id}><blockquote>{r.text}</blockquote><strong>{r.name}</strong></article>)}
+        items.map(r=><ReviewCard key={r.id} review={r}/>)}
     </section>
     <aside id="scrivi"><h2>Scrivi una recensione</h2>
       <p>Leggerò il tuo messaggio prima di pubblicarlo. Dopo l’invio riceverai un link privato per controllare lo stato.</p>

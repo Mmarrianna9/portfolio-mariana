@@ -25,3 +25,14 @@
 .mr-tools a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid #bfd0ec;background:#fff;color:#234b85;font-size:14px;font-weight:650;border-radius:12px;text-decoration:none}
 .mr-tools a:hover,.mr-tools a:focus-visible{background:#234fba;color:white;border-color:#234fba}
 .mr-tools a:focus-visible{outline:3px solid #315ece;outline-offset:3px}
+
+.mr.mr-home{min-height:0;padding:clamp(40px,6vw,80px) 6vw}
+.mr-home>div{max-width:1120px;margin:auto}
+.mr-home h2{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:12px 0 28px}
+.mr-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:20px;margin-bottom:28px}
+.mr-preview article{display:flex;flex-direction:column;margin:0}
+.mr-preview blockquote{margin-top:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.mr-preview strong{margin-top:auto;color:#255a9c}
+.mr-links{display:flex;align-items:center;gap:16px 26px;flex-wrap:wrap;font-weight:600}
+.mr-links a:last-child{background:#142b4a;color:white;padding:13px 22px;border-radius:12px}
+.mr-links a:hover{text-decoration:underline}
